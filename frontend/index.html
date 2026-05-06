@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Nova Salud — Sistema de Gestión</title>
+  <link rel="stylesheet" href="css/style.css"/>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════
+     SIDEBAR
+════════════════════════════════════════════ -->
+<aside id="sidebar">
+
+  <div class="sb-logo">
+    <div class="sb-logo-mark">💊</div>
+    <div class="sb-logo-text">
+      <h2>Nova Salud</h2>
+      <span>Botica · Sistema</span>
+    </div>
+  </div>
+
+  <nav>
+    <div class="nav-group">
+      <span class="nav-label">Principal</span>
+      <button data-seccion="sec-dashboard" class="active">
+        <span class="nav-icon">📊</span> Dashboard
+      </button>
+    </div>
+
+    <div class="nav-group">
+      <span class="nav-label">Operaciones</span>
+      <button data-seccion="sec-inventario">
+        <span class="nav-icon">📦</span> Inventario
+      </button>
+      <button data-seccion="sec-nueva-venta">
+        <span class="nav-icon">🛒</span> Nueva Venta
+      </button>
+      <button data-seccion="sec-ventas">
+        <span class="nav-icon">📋</span> Historial Ventas
+      </button>
+    </div>
+
+    <div class="nav-group">
+      <span class="nav-label">Sistema</span>
+      <button data-seccion="sec-alertas">
+        <span class="nav-icon">⚠️</span> Alertas Stock
+        <span id="alerta-badge">0</span>
+      </button>
+    </div>
+  </nav>
+
+  <div class="sb-footer">
+    <div class="theme-toggle" title="Cambiar tema">
+      <span id="theme-label">☀️ Claro</span>
+      <button class="toggle-track" id="theme-btn" onclick="toggleTheme()">
+        <span class="toggle-thumb"></span>
+      </button>
+    </div>
+  </div>
+
+</aside>
+
+<!-- ═══════════════════════════════════════════
+     MAIN
+════════════════════════════════════════════ -->
+<main id="main">
+
+  <!-- ══════ DASHBOARD ══════ -->
+  <section id="sec-dashboard" class="seccion">
+    <div class="page-header">
+      <div class="page-header-left">
+        <h1>Dashboard</h1>
+        <p>Resumen general en tiempo real</p>
+      </div>
+      <div class="header-pill">
+        <span class="dot"></span>
+        Sistema activo — 2026
+      </div>
+    </div>
+
+    <div class="cards">
+      <div class="card c-info">
+        <div class="card-top">
+          <span class="card-label">Total Productos</span>
+          <div class="card-ico">📦</div>
+        </div>
+        <div class="card-num" id="d-productos">—</div>
+        <div class="card-sub">en catálogo</div>
+      </div>
+      <div class="card c-danger">
+        <div class="card-top">
+          <span class="card-label">Alertas de Stock</span>
+          <div class="card-ico">⚠️</div>
+        </div>
+        <div class="card-num" id="d-alertas">—</div>
+        <div class="card-sub">requieren reposición</div>
+      </div>
+      <div class="card c-accent">
+        <div class="card-top">
+          <span class="card-label">Ventas Realizadas</span>
+          <div class="card-ico">🛒</div>
+        </div>
+        <div class="card-num" id="d-ventas">—</div>
+        <div class="card-sub">transacciones totales</div>
+      </div>
+      <div class="card c-gold">
+        <div class="card-top">
+          <span class="card-label">Ingresos Totales</span>
+          <div class="card-ico">💰</div>
+        </div>
+        <div class="card-num" id="d-ingresos">—</div>
+        <div class="card-sub">acumulado</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <h3>📋 Últimas Ventas</h3>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Fecha</th>
+              <th>Cliente</th>
+              <th class="right">Total</th>
+              <th>Método</th>
+            </tr>
+          </thead>
+          <tbody id="dash-ventas-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════ INVENTARIO ══════ -->
+  <section id="sec-inventario" class="seccion hidden">
+    <div class="page-header">
+      <div class="page-header-left">
+        <h1>Inventario</h1>
+        <p>Gestión de productos y control de stock</p>
+      </div>
+    </div>
+
+    <!-- Form panel -->
+    <div class="panel hidden" id="form-section">
+      <div class="panel-head">
+        <h3 id="form-titulo">➕ Agregar Producto</h3>
+        <button class="btn btn-ghost btn-sm" onclick="document.getElementById('form-section').classList.add('hidden')">✕ Cerrar</button>
+      </div>
+      <div class="panel-section">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Nombre del producto</label>
+            <input type="text" id="inp-nombre" placeholder="Ej: Paracetamol 500mg"/>
+          </div>
+          <div class="form-group">
+            <label>Categoría</label>
+            <input type="text" id="inp-categoria" placeholder="Ej: Analgésico"/>
+          </div>
+          <div class="form-group">
+            <label>Precio (S/)</label>
+            <input type="number" id="inp-precio" step="0.01" min="0" placeholder="0.00"/>
+          </div>
+          <div class="form-group">
+            <label>Stock actual</label>
+            <input type="number" id="inp-stock" min="0" placeholder="0"/>
+          </div>
+          <div class="form-group">
+            <label>Stock mínimo</label>
+            <input type="number" id="inp-stockmin" min="1" placeholder="10"/>
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn btn-accent" onclick="guardarProducto()"> Guardar</button>
+          <button class="btn btn-ghost" onclick="document.getElementById('form-section').classList.add('hidden')">Cancelar</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <h3>📦 Lista de Productos</h3>
+        <button class="btn btn-accent btn-sm" onclick="abrirFormProducto()">+ Nuevo Producto</button>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Nombre</th>
+              <th>Categoría</th>
+              <th class="right">Precio</th>
+              <th class="right">Stock</th>
+              <th>Estado</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="inventario-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════ NUEVA VENTA ══════ -->
+  <section id="sec-nueva-venta" class="seccion hidden">
+    <div class="page-header">
+      <div class="page-header-left">
+        <h1>Nueva Venta</h1>
+        <p>POS — Descuento automático de stock al confirmar</p>
+      </div>
+    </div>
+
+    <div class="venta-grid">
+
+      <!-- Selector -->
+      <div class="panel">
+        <div class="panel-head">
+          <h3>🔍 Selección de Productos</h3>
+        </div>
+        <div class="panel-section">
+          <div class="form-grid" style="grid-template-columns:1fr 100px auto;align-items:end">
+            <div class="form-group">
+              <label>Producto</label>
+              <select id="sel-producto"></select>
+            </div>
+            <div class="form-group">
+              <label>Cant.</label>
+              <input type="number" id="inp-cantidad" min="1" value="1"/>
+            </div>
+            <div>
+              <label style="opacity:0">—</label>
+              <button class="btn btn-outline-accent" onclick="agregarAlCarrito()">+ Agregar</button>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Cliente</label>
+              <input type="text" id="inp-cliente" placeholder="Nombre (opcional)"/>
+            </div>
+            <div class="form-group">
+              <label>Método de pago</label>
+              <select id="sel-metodo">
+                <option>Efectivo</option>
+                <option>Yape</option>
+                <option>Plin</option>
+                <option>Tarjeta</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Carrito -->
+      <div class="panel">
+        <div class="panel-head">
+          <h3>🛒 Carrito</h3>
+        </div>
+        <div class="panel-section" style="padding-top:12px">
+          <ul class="carrito-list" id="carrito-lista">
+            <li class="carrito-empty-state">
+              <span class="ce-icon">🛒</span>
+              Agrega productos al carrito
+            </li>
+          </ul>
+
+          <div class="carrito-divider"></div>
+
+          <div class="total-row">
+            <span class="total-label">Total</span>
+            <span class="total-value" id="total-num">S/ 0.00</span>
+          </div>
+
+          <button class="btn btn-accent btn-full" onclick="registrarVenta()">
+             Confirmar Venta
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ══════ HISTORIAL ══════ -->
+  <section id="sec-ventas" class="seccion hidden">
+    <div class="page-header">
+      <div class="page-header-left">
+        <h1>Historial de Ventas</h1>
+        <p>Registro completo de todas las transacciones</p>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Fecha</th>
+              <th>Cliente</th>
+              <th>Productos</th>
+              <th class="right">Total</th>
+              <th>Método</th>
+            </tr>
+          </thead>
+          <tbody id="ventas-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════ ALERTAS ══════ -->
+  <section id="sec-alertas" class="seccion hidden">
+    <div class="page-header">
+      <div class="page-header-left">
+        <h1>Alertas de Stock</h1>
+        <p>Productos que requieren reposición urgente</p>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-head">
+        <h3>⚠️ Productos con stock bajo</h3>
+      </div>
+      <div id="alertas-contenido" class="panel-body"></div>
+    </div>
+  </section>
+
+</main>
+
+<script src="js/app.js"></script>
+<script>
+  // ── DARK / LIGHT MODE ──────────────────────────────
+  function toggleTheme() {
+    const html  = document.documentElement;
+    const btn   = document.getElementById('theme-btn');
+    const label = document.getElementById('theme-label');
+    const isDark = html.getAttribute('data-theme') === 'dark';
+    if (isDark) {
+      html.setAttribute('data-theme', 'light');
+      btn.classList.remove('on');
+      label.textContent = '☀️ Claro';
+    } else {
+      html.setAttribute('data-theme', 'dark');
+      btn.classList.add('on');
+      label.textContent = '🌙 Oscuro';
+    }
+  }
+</script>
+</body>
+</html>
